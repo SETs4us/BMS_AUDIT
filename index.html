@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMS Audit Score — AUDIT_050326</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --p:#1D4E89;--pl:#2E6DB4;--a:#0F6E56;--al:#1D9E75;
+  --w:#BA7517;--d:#A32D2D;--s:#F4F6F9;--s2:#EFF2F6;
+  --b:#D1D9E0;--t:#1A2332;--m:#5A6A7A;--W:#FFFFFF;
+  --r:10px;--rl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--s);color:var(--t);font-size:14px;line-height:1.5;}
+
+/* ===== AUTH OVERLAY ===== */
+#auth-overlay{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,#071828 0%,#0D2B4E 45%,#1a4a7a 100%);display:flex;align-items:center;justify-content:center;padding:1rem;}
+#auth-overlay.hidden{display:none;}
+.auth-box{background:#fff;border-radius:20px;padding:2.4rem 2.2rem 2rem;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,.45);}
+.auth-logo{text-align:center;margin-bottom:1.6rem;}
+.auth-logo .logo-icon{width:56px;height:56px;background:linear-gradient(135deg,#1D4E89,#2563A8);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.6rem;}
+.auth-logo h2{font-size:1.25rem;font-weight:700;color:var(--t);}
+.auth-logo p{font-size:.78rem;color:var(--m);margin-top:2px;}
+.auth-tabs{display:flex;border:1.5px solid var(--b);border-radius:9px;overflow:hidden;margin-bottom:1.5rem;}
+.auth-tab{flex:1;padding:.6rem;background:none;border:none;font-size:.82rem;font-weight:600;color:var(--m);cursor:pointer;transition:all .15s;}
+.auth-tab.active{background:var(--p);color:#fff;}
+.auth-panel{display:none;}.auth-panel.active{display:block;}
+.fld{margin-bottom:.9rem;}
+.fld label{display:block;font-size:.76rem;font-weight:600;color:var(--m);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.fld input,.fld select{width:100%;padding:9px 12px;border:1.5px solid var(--b);border-radius:8px;font-size:.88rem;color:var(--t);background:#fff;transition:border-color .15s;}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(29,78,137,.1);}
+.fld .pw-wrap{position:relative;}
+.fld .pw-wrap input{padding-right:36px;}
+.fld .pw-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:.85rem;color:var(--m);}
+.auth-btn{width:100%;padding:10px;background:linear-gradient(135deg,#1D4E89,#2563A8);color:#fff;border:none;border-radius:9px;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:.4rem;transition:opacity .15s;letter-spacing:.02em;}
+.auth-btn:hover{opacity:.9;}
+.auth-err{background:#FCEBEB;border:1px solid #F5B8B8;color:var(--d);border-radius:7px;padding:8px 12px;font-size:.78rem;margin-bottom:.9rem;display:none;}
+.auth-err.show{display:block;}
+.auth-ok{background:#EAF3DE;border:1px solid #B8DCB0;color:#2B6007;border-radius:7px;padding:8px 12px;font-size:.78rem;margin-bottom:.9rem;display:none;}
+.auth-ok.show{display:block;}
+.role-hint{display:flex;gap:8px;margin-top:1rem;}
+.role-chip{flex:1;border:1.5px solid var(--b);border-radius:8px;padding:8px 10px;text-align:center;font-size:.72rem;}
+.role-chip .rc-icon{font-size:1.2rem;display:block;margin-bottom:3px;}
+.role-chip .rc-name{font-weight:700;color:var(--p);}
+.role-chip .rc-desc{color:var(--m);font-size:.68rem;margin-top:1px;}
+
+/* ===== TOP BAR ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0C2340 0%,#1D4E89 55%,#2563A8 100%);color:#fff;padding:0 2rem;height:56px;position:relative;}
+.topbar-brand{display:flex;align-items:center;gap:10px;}
+.topbar-brand .ico{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.topbar-brand h1{font-size:1rem;font-weight:700;letter-spacing:-.2px;}
+.topbar-brand .ref{font-size:.72rem;opacity:.6;margin-left:4px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.user-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border-radius:20px;padding:5px 12px 5px 7px;font-size:.78rem;}
+.user-pill .uavatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;}
+.uavatar.admin{background:#FFD700;color:#2A2A00;}
+.uavatar.operator{background:#64C8A0;color:#0A3D28;}
+.user-pill .uname{font-weight:600;}
+.user-pill .urole{opacity:.7;font-size:.7rem;}
+.role-badge{padding:3px 9px;border-radius:10px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.role-badge.admin{background:#FFD70022;color:#FFD700;border:1px solid #FFD70044;}
+.role-badge.operator{background:#64C8A022;color:#64C8A0;border:1px solid #64C8A044;}
+.logout-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 12px;border-radius:7px;font-size:.75rem;font-weight:600;cursor:pointer;transition:background .15s;}
+.logout-btn:hover{background:rgba(255,255,255,.2);}
+
+/* ===== SUBHEADER ===== */
+.subhdr{background:#E3EEF9;border-bottom:1.5px solid #B8D4F0;padding:7px 1.5rem;display:flex;align-items:center;gap:10px;font-size:.8rem;color:#185FA5;flex-wrap:wrap;}
+.subhdr b{font-weight:600;}
+.fpick{padding:5px 13px;background:var(--p);color:#fff;border:none;border-radius:6px;font-size:.77rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s;}
+.fpick:hover{background:var(--pl);}
+.fpath{font-family:monospace;background:#fff;border:1px solid #B8D4F0;border-radius:4px;padding:2px 8px;color:#0C3E72;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;}
+
+/* ===== OPERATOR READ-ONLY BANNER ===== */
+.op-banner{background:linear-gradient(90deg,#FFF9E6,#FFF3CC);border-bottom:1.5px solid #E8CF5A;padding:8px 1.5rem;display:flex;align-items:center;gap:9px;font-size:.8rem;color:#7A5A00;}
+.op-banner svg{flex-shrink:0;}
+
+/* ===== TABS ===== */
+.tabbar{background:var(--W);border-bottom:1.5px solid var(--b);display:flex;overflow-x:auto;padding:0 1.2rem;position:sticky;top:0;z-index:100;scrollbar-width:none;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.tabbar::-webkit-scrollbar{display:none;}
+.tbtn{padding:.78rem .95rem;background:none;border:none;border-bottom:2.5px solid transparent;font-size:.79rem;font-weight:500;color:var(--m);cursor:pointer;white-space:nowrap;transition:all .15s;}
+.tbtn:hover{color:var(--p);}
+.tbtn.active{color:var(--p);border-bottom-color:var(--p);}
+
+/* ===== MAIN ===== */
+.main{padding:1.3rem;max-width:1280px;margin:0 auto;}
+.pg{display:none;}.pg.active{display:block;}
+
+/* ===== KPI ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.3rem;}
+.kpi{background:var(--W);border:1px solid var(--b);border-radius:var(--r);padding:.9rem 1rem;}
+.klbl{font-size:.68rem;color:var(--m);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.kval{font-size:1.6rem;font-weight:700;color:var(--p);line-height:1;}
+.ksub{font-size:.7rem;color:var(--m);margin-top:3px;}
+.kpi.accent .kval{color:var(--a);}
+.kpi.warn .kval{color:var(--w);}
+.kpi.danger .kval{color:var(--d);}
+
+/* ===== CARD ===== */
+.card{background:var(--W);border:1px solid var(--b);border-radius:var(--rl);padding:1.15rem 1.35rem;margin-bottom:1.15rem;}
+.ctitle{font-size:.9rem;font-weight:600;color:var(--p);margin-bottom:.85rem;padding-bottom:.5rem;border-bottom:1px solid var(--s2);display:flex;align-items:center;gap:7px;}
+.cdot{width:7px;height:7px;border-radius:50%;background:var(--a);flex-shrink:0;}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;margin-bottom:1.15rem;}
+@media(max-width:680px){.charts-grid{grid-template-columns:1fr;}}
+.ch-wrap{position:relative;width:100%;}
+
+/* ===== TABLE ===== */
+.atbl{width:100%;border-collapse:collapse;font-size:.79rem;}
+.atbl th{background:var(--s2);font-size:.67rem;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.4px;padding:7px 8px;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap;}
+.atbl td{padding:8px 8px;border-bottom:.5px solid var(--s2);vertical-align:top;}
+.atbl tr:last-child td{border-bottom:none;}
+.atbl tr:hover td{background:#FAFBFC;}
+.ic{color:var(--m);font-size:.7rem;width:22px;text-align:center;}
+.dc{line-height:1.35;min-width:155px;max-width:200px;vertical-align:middle!important;}
+.wc{text-align:center;color:var(--m);width:52px;vertical-align:middle!important;}
+.sc{text-align:center;width:80px;vertical-align:middle!important;}
+.rc{text-align:center;font-weight:600;width:65px;vertical-align:middle!important;}
+.nc{max-width:160px;color:var(--m);font-size:.72rem;line-height:1.3;vertical-align:middle!important;}
+.uc{width:235px;min-width:215px;}
+
+/* score input */
+.sinput{width:62px;padding:4px 5px;border:1.5px solid var(--b);border-radius:6px;font-size:.83rem;text-align:center;color:var(--t);background:var(--W);transition:border-color .15s;}
+.sinput:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(29,78,137,.1);}
+.sinput:disabled{background:var(--s2);color:var(--m);border-color:var(--b);cursor:not-allowed;}
+/* weight input (admin only) */
+.winput{width:48px;padding:3px 4px;border:1.5px dashed #B8D4F0;border-radius:5px;font-size:.76rem;text-align:center;color:var(--p);background:#F0F6FF;font-weight:600;}
+.winput:focus{outline:none;border-color:var(--p);border-style:solid;}
+/* read-only value display */
+.ro-score{font-size:.88rem;font-weight:700;color:var(--p);}
+.ro-weight{font-size:.78rem;color:var(--m);}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.74rem;font-weight:600;}
+.bg{background:#EAF3DE;color:#3B6D11;}
+.bw{background:#FAEEDA;color:#854F0B;}
+.br{background:#FCEBEB;color:#A32D2D;}
+.trow td{background:var(--s2)!important;font-weight:700;font-size:.84rem;border-top:2px solid var(--b)!important;color:var(--p);}
+
+/* rating bar */
+.rb-wrap{display:flex;align-items:center;gap:7px;}
+.rb-bg{flex:1;height:5px;background:var(--s2);border-radius:3px;overflow:hidden;}
+.rb-fill{height:100%;border-radius:3px;transition:width .4s;}
+.barg{background:#639922;}.barw{background:#BA7517;}.barr{background:#E24B4A;}
+
+/* risk */
+.risk{padding:2px 7px;border-radius:12px;font-size:.68rem;font-weight:600;}
+.rc-c{background:#FCEBEB;color:#A32D2D;}.rc-h{background:#FAEEDA;color:#854F0B;}
+.rc-m{background:#E6F1FB;color:#185FA5;}.rc-l{background:#EAF3DE;color:#3B6D11;}
+
+.sh{font-size:1rem;font-weight:700;color:var(--p);margin-bottom:1rem;padding-bottom:.45rem;border-bottom:2px solid var(--p);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.spill{padding:4px 12px;border-radius:20px;font-size:.84rem;font-weight:700;}
+
+/* gauge */
+.gauge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;}
+.gi{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.gi .gl{font-size:.71rem;color:var(--m);text-align:center;max-width:120px;line-height:1.3;}
+
+/* ===== UPLOAD WIDGET ===== */
+.upzone{border:2px dashed var(--b);border-radius:8px;padding:7px 9px;background:var(--s);transition:border-color .2s,background .2s;cursor:pointer;}
+.upzone:hover,.upzone.drag{border-color:var(--p);background:#EBF2FB;}
+.upzone.drag{border-style:solid;}
+.up-btn{display:flex;align-items:center;gap:6px;background:var(--p);color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:.74rem;font-weight:600;cursor:pointer;width:100%;justify-content:center;transition:background .15s;}
+.up-btn:hover{background:var(--pl);}
+.up-hint{font-size:.66rem;color:var(--m);text-align:center;margin-top:3px;}
+.up-input{display:none;}
+.flist{margin-top:5px;display:flex;flex-direction:column;gap:3px;}
+.fchip{display:flex;align-items:center;gap:4px;background:var(--W);border:1px solid var(--b);border-radius:5px;padding:3px 6px;font-size:.69rem;color:var(--t);min-width:0;}
+.fchip:hover{border-color:var(--pl);}
+.fchip.saved{background:#F0F8E8;border-color:#A8D06A;}
+.fchip .fic{font-size:.8rem;flex-shrink:0;}
+.fchip .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+.fchip .fsz{color:var(--m);white-space:nowrap;font-size:.65rem;}
+.fchip .fst{font-size:.6rem;white-space:nowrap;flex-shrink:0;}
+.fchip .fst.ondisk{color:var(--a);}
+.fchip .fst.inbr{color:var(--w);}
+.fbtn{background:none;border:none;cursor:pointer;padding:1px 3px;border-radius:4px;font-size:.68rem;flex-shrink:0;line-height:1;transition:background .12s;}
+.fdl{color:var(--p);}.fdl:hover{background:#E6F0FA;}
+.fdel{color:var(--d);}.fdel:hover{background:#FAECEC;}
+
+/* folder tree */
+.ftree-sec{margin-bottom:7px;border:1px solid var(--b);border-radius:8px;overflow:hidden;}
+.ftree-hdr{display:flex;align-items:center;gap:7px;padding:7px 11px;background:var(--s2);cursor:pointer;user-select:none;font-size:.78rem;font-weight:600;color:var(--p);}
+.ftree-hdr:hover{background:#E5EDF5;}
+.ftree-hdr .arr{transition:transform .2s;font-size:.68rem;color:var(--m);}
+.ftree-hdr.open .arr{transform:rotate(90deg);}
+.ftree-body{display:none;}.ftree-body.open{display:block;}
+.ftree-row{display:flex;align-items:center;gap:7px;padding:5px 13px;font-size:.73rem;border-bottom:.5px solid var(--s2);}
+.ftree-row:last-child{border-bottom:none;}
+.ftree-row:hover{background:var(--s);}
+.ftr-num{color:var(--m);min-width:17px;font-size:.68rem;}
+.ftr-name{flex:1;color:var(--t);}
+.ftr-path{font-size:.61rem;color:var(--m);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+.ftr-cnt{font-size:.66rem;font-weight:600;padding:2px 6px;border-radius:9px;background:var(--s2);color:var(--m);white-space:nowrap;}
+.ftr-cnt.hf{background:#E0F2D0;color:#3B6D11;}
+
+/* toast */
+.toast{position:fixed;bottom:20px;right:20px;background:#1A2332;color:#fff;padding:9px 16px;border-radius:9px;font-size:.78rem;opacity:0;transition:opacity .28s;z-index:9999;pointer-events:none;max-width:360px;box-shadow:0 4px 20px rgba(0,0,0,.25);white-space:pre-line;}
+.toast.on{opacity:1;}
+
+/* admin-only elements */
+.admin-only{display:none;}
+body.is-admin .admin-only{display:revert;}
+body.is-admin .op-only{display:none;}
+
+@media print{.topbar,.subhdr,.tabbar,.op-banner{display:none!important;}.pg{display:block!important;page-break-after:always;}.upzone,.up-btn,.fdl,.fdel{display:none!important;}}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH OVERLAY ===== -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-icon">🏢</div>
+      <h2>BMS Audit Portal</h2>
+      <p>AUDIT_050326 · Secure Access</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login',this)">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup',this)">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="panel-login" class="auth-panel active">
+      <div class="auth-err" id="login-err"></div>
+      <div class="fld">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="fld">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="pw-eye" onclick="togglePw('login-pass',this)" tabindex="-1">👁</button>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+      <div class="role-hint">
+        <div class="role-chip">
+          <span class="rc-icon">🔑</span>
+          <div class="rc-name">Admin</div>
+          <div class="rc-desc">Edit scores, weights & all data</div>
+        </div>
+        <div class="role-chip">
+          <span class="rc-icon">👁</span>
+          <div class="rc-name">Operator</div>
+          <div class="rc-desc">View data & upload evidence</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="panel-signup" class="auth-panel">
+      <div class="auth-err" id="signup-err"></div>
+      <div class="auth-ok" id="signup-ok"></div>
+      <div class="fld">
+        <label>Full Name</label>
+        <input type="text" id="su-name" placeholder="Your full name">
+      </div>
+      <div class="fld">
+        <label>Username</label>
+        <input type="text" id="su-user" placeholder="Choose a username">
+      </div>
+      <div class="fld">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="su-pass" placeholder="Min. 6 characters">
+          <button class="pw-eye" onclick="togglePw('su-pass',this)" tabindex="-1">👁</button>
+        </div>
+      </div>
+      <div class="fld">
+        <label>Role</label>
+        <select id="su-role">
+          <option value="operator">Operator — View &amp; Upload only</option>
+          <option value="admin">Admin — Full Access (requires admin code)</option>
+        </select>
+      </div>
+      <div class="fld" id="su-code-wrap" style="display:none">
+        <label>Admin Access Code</label>
+        <input type="password" id="su-code" placeholder="Enter admin registration code">
+      </div>
+      <button class="auth-btn" onclick="doSignup()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP (hidden until logged in) ===== -->
+<div id="app" style="display:none">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="ico">🏢</div>
+    <div>
+      <h1>BMS Audit Score Report</h1>
+    </div>
+    <span class="ref">AUDIT_050326</span>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge" id="role-badge">—</span>
+    <div class="user-pill">
+      <div class="uavatar" id="user-avatar">?</div>
+      <div>
+        <div class="uname" id="user-name-display">—</div>
+        <div class="urole" id="user-role-display">—</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+  </div>
+</div>
+
+<!-- OPERATOR BANNER -->
+<div class="op-banner op-only" id="op-banner">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span><b>Read-Only Mode</b> — You are logged in as an Operator. Scores and weightings are locked. You can view all data and attach evidence files to each section.</span>
+</div>
+
+<!-- FOLDER BANNER -->
+<div class="subhdr">
+  <span>📁</span>
+  <span><b>Evidence Folder:</b> Pick a base folder — files auto-save into sheet/item subfolders.</span>
+  <button class="fpick" id="pickBtn" onclick="pickFolder()">📂 Choose Save Folder</button>
+  <span id="fpath" class="fpath" style="display:none"></span>
+  <span id="fstatus" style="font-size:.73rem;color:#1A6AB8;"></span>
+</div>
+
+<!-- TABS -->
+<nav class="tabbar" role="tablist">
+  <button class="tbtn active" onclick="showTab('summary',this)">📊 Summary</button>
+  <button class="tbtn" onclick="showTab('doc',this)">📄 Documentation</button>
+  <button class="tbtn" onclick="showTab('platform',this)">🖥 Platform &amp; Server</button>
+  <button class="tbtn" onclick="showTab('network',this)">🔗 Network &amp; Comms</button>
+  <button class="tbtn" onclick="showTab('site',this)">🔍 Site Sampling</button>
+  <button class="tbtn" onclick="showTab('functionality',this)">⚙️ Functionality</button>
+  <button class="tbtn" onclick="showTab('future',this)">🚀 Future Readiness</button>
+  <button class="tbtn" onclick="showTab('energy',this)">⚡ Energy Optimization</button>
+  <button class="tbtn" onclick="showTab('impact',this)">📌 Impact Matrix</button>
+</nav>
+
+<div class="main">
+
+<!-- SUMMARY -->
+<div id="pg-summary" class="pg active">
+  <div class="kpi-grid">
+    <div class="kpi"><div class="klbl">Total Score</div><div class="kval" id="kv-total">—</div><div class="ksub">out of 700</div></div>
+    <div class="kpi warn"><div class="klbl">Overall Performance</div><div class="kval" id="kv-pct">—</div><div class="ksub" id="kv-rating">—</div></div>
+    <div class="kpi accent"><div class="klbl">Best Category</div><div class="kval" id="kv-best">—</div><div class="ksub" id="kv-best-lbl">—</div></div>
+    <div class="kpi danger"><div class="klbl">Needs Most Attention</div><div class="kval" id="kv-worst">—</div><div class="ksub" id="kv-worst-lbl">—</div></div>
+    <div class="kpi"><div class="klbl">Evidence Files</div><div class="kval" id="kv-files">0</div><div class="ksub">attached total</div></div>
+    <div class="kpi admin-only"><div class="klbl">Logged In As</div><div class="kval" style="font-size:1rem;padding-top:4px;" id="kv-user-role">—</div><div class="ksub">Full edit access</div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="card"><div class="ctitle"><span class="cdot"></span>Category Scores — Radar View</div>
+      <div class="ch-wrap" style="height:300px;"><canvas id="radarChart"></canvas></div></div>
+    <div class="card"><div class="ctitle"><span class="cdot"></span>Score Distribution — Bar View</div>
+      <div class="ch-wrap" style="height:300px;"><canvas id="barChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span class="cdot"></span>Category Performance Overview</div>
+    <div style="overflow-x:auto;">
+      <table class="atbl">
+        <thead><tr><th>#</th><th>Category</th><th style="text-align:center">Score/100</th><th style="min-width:150px">Performance</th><th style="text-align:center">Rating</th></tr></thead>
+        <tbody id="sum-tbody"></tbody>
+        <tfoot><tr class="trow"><td colspan="2">Total</td><td style="text-align:center" id="sum-total">—</td><td></td><td style="text-align:center" id="sum-pct">—</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+  <div class="card"><div class="ctitle"><span class="cdot"></span>Gauge — Per-Category Performance</div>
+    <div class="gauge-grid" id="gauge-grid"></div></div>
+  <div class="card"><div class="ctitle"><span class="cdot"></span>📁 Evidence Folder Structure &amp; File Tracker</div>
+    <div id="ftree-wrap"></div></div>
+</div>
+
+<!-- SECTION PAGES -->
+<div id="pg-doc" class="pg"><div class="card">
+  <div class="sh">Documentation &amp; Design Review<span class="spill badge bw" id="pill-doc">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Description</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-doc"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-doc" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-platform" class="pg"><div class="card">
+  <div class="sh">BMS Platform, Server &amp; Workstation<span class="spill badge bw" id="pill-platform">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Check Point</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-platform"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-platform" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-network" class="pg"><div class="card">
+  <div class="sh">Network &amp; Communication Assessment<span class="spill badge bw" id="pill-network">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Check Point</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-network"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-network" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-site" class="pg"><div class="card">
+  <div class="sh">Limited Representative Site Sampling<span class="spill badge bw" id="pill-site">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Check Point</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-site"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-site" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-functionality" class="pg"><div class="card">
+  <div class="sh">System Functionality &amp; Operator Experience<span class="spill badge br" id="pill-functionality">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Check Point</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-functionality"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-functionality" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-future" class="pg"><div class="card">
+  <div class="sh">Future-Readiness Evaluation<span class="spill badge bw" id="pill-future">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Check Point</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-future"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-future" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-energy" class="pg"><div class="card">
+  <div class="sh">High-Level Energy Optimization Opportunities<span class="spill badge br" id="pill-energy">—</span></div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th class="ic">#</th><th>Check Point</th><th class="wc">Weight</th><th class="sc">Score/100</th><th class="rc">Achieved</th><th>Notes</th><th>📎 Evidence Files</th></tr></thead>
+    <tbody id="tb-energy"></tbody>
+    <tfoot><tr class="trow"><td colspan="4">Total Score</td><td id="tot-energy" style="text-align:center">—</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+</div></div>
+
+<div id="pg-impact" class="pg"><div class="card">
+  <div class="sh">Impact Matrix — Recommended Actions</div>
+  <div style="overflow-x:auto;"><table class="atbl">
+    <thead><tr><th>#</th><th>Action / Recommendation</th><th>Risk Level</th><th>Impact Type</th><th>Cost Impact</th><th>Energy Saving</th></tr></thead>
+    <tbody id="tb-impact"></tbody>
+  </table></div>
+</div></div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ============================================================
+//  ADMIN ACCESS CODE (change this to your own secret)
+// ============================================================
+const ADMIN_CODE = 'BMS@Admin2025';
+
+// ============================================================
+//  AUTH — stored in localStorage (browser-local, no server)
+// ============================================================
+const USER_DB_KEY = 'bmsAudit_users';
+const SESSION_KEY = 'bmsAudit_session';
+
+function getUsers(){
+  try{ return JSON.parse(localStorage.getItem(USER_DB_KEY)||'[]'); }catch(e){return [];}
+}
+function saveUsers(u){ localStorage.setItem(USER_DB_KEY, JSON.stringify(u)); }
+function getSession(){ try{ return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); }catch(e){return null;} }
+function setSession(u){ sessionStorage.setItem(SESSION_KEY, JSON.stringify(u)); }
+function clearSession(){ sessionStorage.removeItem(SESSION_KEY); }
+
+// Seed default admin if no users exist
+function seedDefaults(){
+  const u=getUsers();
+  if(!u.find(x=>x.username==='admin')){
+    u.push({username:'admin',name:'Administrator',password:btoa('admin123'),role:'admin'});
+    saveUsers(u);
+  }
+}
+
+function switchAuthTab(tab,btn){
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.auth-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  clearAuthMsgs();
+}
+function clearAuthMsgs(){
+  ['login-err','signup-err','signup-ok'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.classList.remove('show');el.textContent='';}
+  });
+}
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('show');}
+function showOk(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('show');}
+
+// Admin code field toggle
+document.getElementById('su-role').addEventListener('change',function(){
+  document.getElementById('su-code-wrap').style.display=this.value==='admin'?'':'none';
+});
+
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  inp.type=inp.type==='password'?'text':'password';
+  btn.textContent=inp.type==='password'?'👁':'🙈';
+}
+
+function doLogin(){
+  clearAuthMsgs();
+  const user=document.getElementById('login-user').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  if(!user||!pass){showErr('login-err','Please enter username and password.');return;}
+  const users=getUsers();
+  const found=users.find(u=>u.username===user&&u.password===btoa(pass));
+  if(!found){showErr('login-err','Invalid username or password.');return;}
+  setSession({username:found.username,name:found.name,role:found.role});
+  launchApp(found);
+}
+
+function doSignup(){
+  clearAuthMsgs();
+  const name=document.getElementById('su-name').value.trim();
+  const user=document.getElementById('su-user').value.trim();
+  const pass=document.getElementById('su-pass').value;
+  const role=document.getElementById('su-role').value;
+  const code=document.getElementById('su-code').value;
+  if(!name||!user||!pass){showErr('signup-err','All fields are required.');return;}
+  if(pass.length<6){showErr('signup-err','Password must be at least 6 characters.');return;}
+  if(!/^[a-zA-Z0-9_]+$/.test(user)){showErr('signup-err','Username: letters, numbers, underscores only.');return;}
+  if(role==='admin'&&code!==ADMIN_CODE){showErr('signup-err','Invalid admin access code.');return;}
+  const users=getUsers();
+  if(users.find(u=>u.username===user)){showErr('signup-err','Username already taken.');return;}
+  users.push({username:user,name,password:btoa(pass),role});
+  saveUsers(users);
+  showOk('signup-ok',`✅ Account created! You can now sign in as ${role}.`);
+  document.getElementById('su-name').value='';
+  document.getElementById('su-user').value='';
+  document.getElementById('su-pass').value='';
+}
+
+function doLogout(){
+  clearSession();
+  currentUser=null;
+  document.body.classList.remove('is-admin','is-operator');
+  document.getElementById('auth-overlay').classList.remove('hidden');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  clearAuthMsgs();
+}
+
+function launchApp(user){
+  currentUser=user;
+  document.getElementById('auth-overlay').classList.add('hidden');
+  document.getElementById('app').style.display='block';
+  // Set role classes
+  document.body.classList.remove('is-admin','is-operator');
+  document.body.classList.add(user.role==='admin'?'is-admin':'is-operator');
+  // Update UI
+  const initials=user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-avatar').textContent=initials;
+  document.getElementById('user-avatar').className='uavatar '+user.role;
+  document.getElementById('user-name-display').textContent=user.name;
+  document.getElementById('user-role-display').textContent=user.role==='admin'?'Administrator':'Operator';
+  document.getElementById('role-badge').textContent=user.role==='admin'?'Admin':'Operator';
+  document.getElementById('role-badge').className='role-badge '+(user.role==='admin'?'admin':'operator');
+  const kv=document.getElementById('kv-user-role');if(kv) kv.textContent=user.role==='admin'?'🔑 Admin':'👁 Operator';
+  // Rebuild tables with correct role
+  Object.keys(SEC).forEach(id=>buildTable(id));
+  updateSummary();
+  if(!RC) initCharts(); else updateCharts();
+  renderFolderTree();
+  loadFromDB().then(()=>updateSummary());
+}
+
+let currentUser=null;
+
+// ============================================================
+//  AUDIT DATA
+// ============================================================
+const CATS=[
+  {id:'doc',         short:'Documentation',    full:'Documentation & Design Review'},
+  {id:'platform',    short:'Platform & Server', full:'BMS Platform, Server & Workstation'},
+  {id:'network',     short:'Network & Comms',   full:'Network & Communication Assessment'},
+  {id:'site',        short:'Site Sampling',     full:'Limited Representative Site Sampling'},
+  {id:'functionality',short:'Functionality',   full:'System Functionality & Operator Experience'},
+  {id:'future',      short:'Future Readiness',  full:'Future-Readiness Evaluation'},
+  {id:'energy',      short:'Energy Optim.',     full:'High-Level Energy Optimization'}
+];
+const FOLDER={
+  doc:'Documentation & Design Review',
+  platform:'BMS Platform, Server & Workstation',
+  network:'Network & Communication Assessment',
+  site:'Limited Representative Site Sampling',
+  functionality:'System Functionality & Operator Experience',
+  future:'Future-Readiness Evaluation',
+  energy:'High-Level Energy Optimization'
+};
+const SEC={
+  doc:{items:[
+    {d:'Contract – Specification',w:5,s:55,n:"Contract spec missing full details (Architecture, Control schematic, SOP)"},
+    {d:'Contract – System Architecture',w:5,s:0,n:'Not Received'},
+    {d:'Project – T&C Approvals',w:8,s:50,n:'Only Point Testing, not graphics level testing.'},
+    {d:'Asbuilt – BMS Layout Drawings',w:8,s:75,n:'Gateway, communication details incomplete'},
+    {d:'Asbuilt – BMS DDC Panel Drawings',w:15,s:60,n:'Gateway details missing; additional components/cables'},
+    {d:'Asbuilt – BMS System Architecture',w:15,s:55,n:'FCU, PMU, VFD, IO module loop details missing'},
+    {d:'Asbuilt – Control Schematic',w:10,s:60,n:'Equipment layout not matching existing site'},
+    {d:'Asbuilt – Sequence of Operation',w:16,s:50,n:'SOP not detailed; generic start/stop sequence only.'},
+    {d:'Asbuilt – Third Party Integration Matrix',w:8,s:0,n:'Not Received'},
+    {d:'O&M Manual',w:10,s:55,n:'Incomplete — operator manual only'},
+  ]},
+  platform:{items:[
+    {d:'Existing Server Hardware Configuration',w:8,s:70,n:'Can add RAM, SSD; SQL usage is higher'},
+    {d:'Operational Challenge – Redundancy',w:4,s:0,n:'No redundancy configured'},
+    {d:'Availability of Backups',w:10,s:50,n:'Backup responsibility not assigned'},
+    {d:'Navigation – Easiness of Operation',w:5,s:70,n:'No main home page; no panel-wise navigation'},
+    {d:'History – Trend Availability',w:8,s:70,n:'More points to add in Trend; group by equipment/control loop'},
+    {d:'Scheduling',w:10,s:60,n:'No setpoint / speed schedule'},
+    {d:'Alarm Handling',w:10,s:70,n:'To improve: Acknowledgment remark, Work orders'},
+    {d:'Available Software and Licenses',w:15,s:55,n:'License name under client name; need admin access'},
+    {d:'Available Spare Points for Future',w:15,s:50,n:'Not native BACnet; need admin password'},
+    {d:'Openness for Integration',w:15,s:60,n:'Possible BACnet interface; no third-party integration'},
+  ]},
+  network:{items:[
+    {d:'Existing Loop Structure Arrangement',w:14,s:30,n:'Looping details not in drawings'},
+    {d:'Options to Add Additional Slaves in Loop',w:20,s:60,n:'Spare visible in drawing; looping details needed'},
+    {d:'Addressing of Slave and Master Controllers',w:10,s:20,n:'No address details in drawings'},
+    {d:'Failure Points Count',w:16,s:15,n:'No device offline status available'},
+    {d:'Communication Speed – Time to Update Values',w:20,s:80,n:'Acceptable'},
+    {d:'Actions During Communication Failure',w:20,s:70,n:'Acceptable'},
+  ]},
+  site:{items:[
+    {d:'Temperature Sensors',w:14,s:60,n:'Constant readings found on ETS sensors'},
+    {d:'0-10V / 4-20mA Scaling of Field Devices',w:14,s:70,n:'To be verified in Engineering tool'},
+    {d:'DDC Panels / Enclosure',w:14,s:65,n:'Not properly arranged; not matching asbuilt.'},
+    {d:'Operation of Valve Actuators',w:15,s:40,n:'Limits set at full-open — indicator or knob issue'},
+    {d:'Operation of VFDs',w:15,s:30,n:'Kept at constant speed; not modulating'},
+    {d:'Operation of Damper Actuators',w:14,s:40,n:'Not opening physically — causing energy loss'},
+    {d:'Thermostat Settings',w:14,s:70,n:'Min/max temperature settings available'},
+  ]},
+  functionality:{items:[
+    {d:'Offline Devices / Equipment',w:20,s:40,n:'No offline dashboard — only in alarms'},
+    {d:'Existing Overrides',w:30,s:20,n:'No dashboard or alarm for overrides'},
+    {d:'Monitoring and Popup of Major Faults',w:20,s:45,n:'Alarm tab only; no popup'},
+    {d:'System Maintenance – PPM',w:10,s:40,n:'No analytics available'},
+    {d:'Energy Monitoring',w:20,s:75,n:'Separate EMS by Elmeasure system'},
+  ]},
+  future:{items:[
+    {d:'Connectivity & Open Protocols – BACnet, MQTT',w:20,s:70,n:''},
+    {d:'Data Context & Semantic Tagging (Naming Convention)',w:20,s:40,n:'Proper tagging needed for all data points'},
+    {d:'Network Security & Topology',w:20,s:100,n:'Already connected to central Energy Center'},
+    {d:'Historical Data Capability (Trending)',w:20,s:70,n:'Format needs to be verified'},
+    {d:'Licensing & Vendor Lock-in',w:20,s:10,n:'Vendor proprietary application'},
+  ]},
+  energy:{items:[
+    {d:'Delta T in ETS Room 1',w:10,s:30,n:'Low Delta T'},
+    {d:'Delta T in ETS Room 2',w:10,s:50,n:'Low Delta T'},
+    {d:'Delta T in ETS Room 3',w:10,s:25,n:'Low Delta T'},
+    {d:'SPG Controls 1',w:10,s:45,n:'Pump control to be revised'},
+    {d:'SPG Controls 2',w:10,s:35,n:'Pump control to be revised'},
+    {d:'SPG Controls 3',w:10,s:40,n:'Pump control to be revised'},
+    {d:'FAHU & Logics',w:10,s:35,n:'Not implemented as per SOP'},
+    {d:'AHU & Logics',w:10,s:30,n:'Not implemented as per SOP'},
+    {d:'FCU & Logic',w:10,s:75,n:'Thermostat and return sensors'},
+    {d:'Other Loads',w:10,s:20,n:'No ECMs in place'},
+  ]}
+};
+const IMPACT=[
+  {id:1,a:'Updating DDC Panel Drawings',r:'High',i:'Operational',c:'Nil',e:'—'},
+  {id:2,a:'Updating BMS System Architecture',r:'High',i:'Operational',c:'Nil',e:'—'},
+  {id:3,a:'Updating Third-Party Integration Details',r:'Medium',i:'Operational',c:'Nil',e:'—'},
+  {id:4,a:'Updating BMS O&M Manual',r:'High',i:'Operational',c:'Nil',e:'—'},
+  {id:5,a:'System Redundancy',r:'Low',i:'Operational',c:'Medium',e:'—'},
+  {id:6,a:'System Backups',r:'Critical',i:'Operational',c:'Nil',e:'—'},
+  {id:7,a:'Adding Trend for Pending Points',r:'Medium',i:'Operational',c:'Nil',e:'—'},
+  {id:8,a:'Configuring Pending Schedules',r:'Low',i:'Energy & Operational',c:'Nil',e:'0.03%'},
+  {id:9,a:'Implementing Alarm Management',r:'Low',i:'Operational',c:'Nil',e:'—'},
+  {id:10,a:'Checking Valve Actuator Operation',r:'Medium',i:'Energy & Operational',c:'Nil',e:'Low'},
+  {id:11,a:'Checking Damper Actuator Operation',r:'High',i:'Energy & Operational',c:'Nil',e:'0.01%'},
+  {id:12,a:'Online/Offline Dashboard',r:'Medium',i:'Operational',c:'Nil',e:'—'},
+  {id:13,a:'Override Dashboard',r:'High',i:'Energy & Operational',c:'Nil',e:'0.02%'},
+  {id:14,a:'Data Point Naming & Tagging',r:'Medium',i:'Operational',c:'Nil',e:'—'},
+  {id:15,a:'Engineering Tool in BMS PC',r:'Critical',i:'Operational',c:'Nil',e:'—'},
+  {id:16,a:'ETS Room Delta T Controls',r:'Critical',i:'Energy & Operational',c:'Nil',e:'—'},
+  {id:17,a:'Secondary Pump Controls',r:'High',i:'Energy & Operational',c:'Nil',e:'0.08%'},
+  {id:18,a:'FAHU VFD Logic Modification',r:'Critical',i:'Energy',c:'Nil',e:'0.12%'},
+  {id:19,a:'AHU Logic Modification',r:'High',i:'Energy',c:'Low',e:'0.08%'},
+];
+
+// ============================================================
+//  SCORE STATE — persisted in localStorage
+// ============================================================
+const SCORE_KEY='bmsAudit_scores';
+const ST={};
+function initScores(){
+  Object.keys(SEC).forEach(id=>{ST[id]=SEC[id].items.map(it=>it.s);});
+  try{
+    const saved=JSON.parse(localStorage.getItem(SCORE_KEY)||'{}');
+    Object.keys(saved).forEach(id=>{if(ST[id]) ST[id]=saved[id];});
+  }catch(e){}
+}
+function persistScores(){
+  localStorage.setItem(SCORE_KEY,JSON.stringify(ST));
+}
+const WT={};
+const WEIGHT_KEY='bmsAudit_weights';
+function initWeights(){
+  Object.keys(SEC).forEach(id=>{WT[id]=SEC[id].items.map(it=>it.w);});
+  try{
+    const saved=JSON.parse(localStorage.getItem(WEIGHT_KEY)||'{}');
+    Object.keys(saved).forEach(id=>{if(WT[id]) WT[id]=saved[id];});
+  }catch(e){}
+}
+function persistWeights(){
+  localStorage.setItem(WEIGHT_KEY,JSON.stringify(WT));
+}
+
+function calcSec(id){return SEC[id].items.reduce((s,it,i)=>s+(WT[id][i]*ST[id][i]/100),0);}
+function col(s){return s>=60?'#3B8A00':s>=40?'#BA7517':'#C42B2B';}
+function bc(s){return s>=60?'bg':s>=40?'bw':'br';}
+function f1(n){return parseFloat(n.toFixed(1));}
+function fsz(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB';}
+function xe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sanitizeFS(s){return s.replace(/[<>:"/\\|?*\u0000-\u001F]/g,'_').replace(/\s+/g,' ').trim().slice(0,60);}
+function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function isAdmin(){return currentUser&&currentUser.role==='admin';}
+
+// ============================================================
+//  INDEX DB — file storage
+// ============================================================
+const DB_NAME='BMS_Audit_050326',DB_VER=1,STORE='evidence';
+let db=null;
+function openDB(){
+  return new Promise((ok,fail)=>{
+    const r=indexedDB.open(DB_NAME,DB_VER);
+    r.onupgradeneeded=e=>e.target.result.createObjectStore(STORE);
+    r.onsuccess=e=>{db=e.target.result;ok(db);};
+    r.onerror=fail;
+  });
+}
+function dPut(k,v){return new Promise((ok,f)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=ok;t.onerror=f;});}
+function dGet(k){return new Promise((ok,f)=>{const t=db.transaction(STORE,'readonly');const r=t.objectStore(STORE).get(k);r.onsuccess=()=>ok(r.result);r.onerror=f;});}
+function dDel(k){return new Promise((ok,f)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(k);t.oncomplete=ok;t.onerror=f;});}
+function dKeys(){return new Promise((ok,f)=>{const t=db.transaction(STORE,'readonly');const r=t.objectStore(STORE).getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=f;});}
+function dbk(sec,idx,name){return `${sec}||${idx}||${name}`;}
+
+// ============================================================
+//  FILE SYSTEM ACCESS API
+// ============================================================
+let rootDir=null;
+async function pickFolder(){
+  if(!window.showDirectoryPicker){toast('⚠️ File System API requires Chrome or Edge.\nFiles are stored in browser memory only.');return;}
+  try{
+    rootDir=await window.showDirectoryPicker({mode:'readwrite',startIn:'documents'});
+    document.getElementById('fpath').textContent='📁 '+rootDir.name;
+    document.getElementById('fpath').style.display='';
+    document.getElementById('fstatus').textContent='✅ Linked — uploads auto-save to disk';
+    document.getElementById('pickBtn').textContent='📂 Change Folder';
+    toast('📁 Folder linked: '+rootDir.name+'\nBuilding subfolder structure…');
+    await buildFolderTree_FS();
+    await resyncToFS();
+    renderFolderTree();
+  }catch(e){if(e.name!=='AbortError') toast('Could not access folder: '+e.message);}
+}
+async function buildFolderTree_FS(){
+  if(!rootDir) return;
+  for(const [secId,sheetName] of Object.entries(FOLDER)){
+    const sd=await rootDir.getDirectoryHandle(sheetName,{create:true});
+    for(let i=0;i<SEC[secId].items.length;i++){
+      const sub=sanitizeFS((i+1)+'. '+SEC[secId].items[i].d);
+      await sd.getDirectoryHandle(sub,{create:true});
+    }
+  }
+  toast('✅ Folder structure created:\n7 sheet folders × item subfolders');
+}
+function dataUrlToBlob(du){
+  const p=du.split(','),m=p[0].match(/:(.*?);/)[1];
+  const bs=atob(p[1]);let n=bs.length;const u=new Uint8Array(n);
+  while(n--) u[n]=bs.charCodeAt(n);
+  return new Blob([u],{type:m});
+}
+async function saveToFS(secId,idx,filename,du){
+  if(!rootDir) return false;
+  try{
+    const sd=await rootDir.getDirectoryHandle(FOLDER[secId],{create:true});
+    const sub=sanitizeFS((idx+1)+'. '+SEC[secId].items[idx].d);
+    const id2=await sd.getDirectoryHandle(sub,{create:true});
+    const fh=await id2.getFileHandle(filename,{create:true});
+    const w=await fh.createWritable();
+    await w.write(dataUrlToBlob(du));
+    await w.close();
+    return true;
+  }catch(e){console.warn('FS save error',e);return false;}
+}
+async function delFromFS(secId,idx,filename){
+  if(!rootDir) return;
+  try{
+    const sd=await rootDir.getDirectoryHandle(FOLDER[secId],{create:false}).catch(()=>null);if(!sd) return;
+    const sub=sanitizeFS((idx+1)+'. '+SEC[secId].items[idx].d);
+    const id2=await sd.getDirectoryHandle(sub,{create:false}).catch(()=>null);if(!id2) return;
+    await id2.removeEntry(filename).catch(()=>{});
+  }catch(e){}
+}
+async function resyncToFS(){
+  for(const [secId,arr] of Object.entries(FILES)){
+    arr.forEach(async(fa,idx)=>{for(const f of fa){const ok=await saveToFS(secId,idx,f.name,f.du);f.fs=ok;}});
+  }
+}
+
+// ============================================================
+//  FILE REGISTRY
+// ============================================================
+const FILES={};
+Object.keys(SEC).forEach(id=>{FILES[id]=SEC[id].items.map(()=>[]);});
+async function loadFromDB(){
+  const keys=await dKeys();
+  for(const k of keys){
+    const p=k.split('||');if(p.length<3) continue;
+    const [secId,is,...rest]=p;const fname=rest.join('||');
+    if(!FILES[secId]) continue;
+    const idx=parseInt(is);if(isNaN(idx)) continue;
+    const rec=await dGet(k);
+    if(rec&&!FILES[secId][idx].find(f=>f.name===fname))
+      FILES[secId][idx].push({...rec,fs:false});
+  }
+  refreshAll();updateFilesKpi();renderFolderTree();
+}
+async function handleUpload(secId,idx,files){
+  const arr=FILES[secId][idx];
+  let added=0,dupes=0;
+  for(const file of Array.from(files)){
+    if(arr.find(f=>f.name===file.name)){dupes++;continue;}
+    const du=await readAsDataURL(file);
+    const rec={name:file.name,size:file.size,type:file.type,du,fs:false};
+    arr.push(rec);
+    await dPut(dbk(secId,idx,file.name),{name:file.name,size:file.size,type:file.type,du});
+    if(rootDir){const ok=await saveToFS(secId,idx,file.name,du);rec.fs=ok;}
+    added++;
+  }
+  refreshCell(secId,idx);updateFilesKpi();renderFolderTree();
+  const sub=sanitizeFS((idx+1)+'. '+SEC[secId].items[idx].d);
+  if(added) toast(`📎 ${added} file${added>1?'s':''} attached\n📁 ${FOLDER[secId]}\n   └─ ${sub}${rootDir?'':'\n(link folder to save to disk)'}`);
+  if(dupes) toast(`⚠️ ${dupes} duplicate${dupes>1?'s':''} skipped`);
+}
+function readAsDataURL(file){
+  return new Promise((ok,f)=>{const r=new FileReader();r.onload=e=>ok(e.target.result);r.onerror=f;r.readAsDataURL(file);});
+}
+async function deleteFile(secId,idx,name){
+  FILES[secId][idx]=FILES[secId][idx].filter(f=>f.name!==name);
+  await dDel(dbk(secId,idx,name));
+  await delFromFS(secId,idx,name);
+  refreshCell(secId,idx);updateFilesKpi();renderFolderTree();
+  toast('🗑 Removed: '+name);
+}
+function downloadFile(secId,idx,name){
+  const f=FILES[secId][idx].find(f=>f.name===name);
+  if(!f) return;
+  const a=document.createElement('a');a.href=f.du;a.download=f.name;a.click();
+}
+function getIcon(name){
+  const e=name.split('.').pop().toLowerCase();
+  return {pdf:'📄',jpg:'🖼',jpeg:'🖼',png:'🖼',gif:'🖼',webp:'🖼',mp4:'🎬',mov:'🎬',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📋',ppt:'📋',txt:'📃',zip:'🗜',rar:'🗜'}[e]||'📎';
+}
+
+// ============================================================
+//  RENDER UPLOAD CELL
+// ============================================================
+function renderCell(secId,idx){
+  const uid=`u_${secId}_${idx}`;
+  const arr=FILES[secId][idx]||[];
+  const chips=arr.map(f=>`<div class="fchip ${f.fs?'saved':''}">
+    <span class="fic">${getIcon(f.name)}</span>
+    <span class="fn" title="${xe(f.name)}">${xe(f.name)}</span>
+    <span class="fsz">${fsz(f.size)}</span>
+    <span class="fst ${f.fs?'ondisk':'inbr'}">${f.fs?'✅':'☁'}</span>
+    <button class="fbtn fdl" data-sec="${secId}" data-idx="${idx}" data-name="${xe(f.name)}" onclick="downloadFile(this.dataset.sec,+this.dataset.idx,this.dataset.name)" title="Download">⬇</button>
+    <button class="fbtn fdel" data-sec="${secId}" data-idx="${idx}" data-name="${xe(f.name)}" onclick="deleteFile(this.dataset.sec,+this.dataset.idx,this.dataset.name)" title="Remove">✕</button>
+  </div>`).join('');
+  const sub=sanitizeFS((idx+1)+'. '+SEC[secId].items[idx].d);
+  return `<div class="upzone" id="uz_${secId}_${idx}"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="this.classList.remove('drag');handleUpload('${secId}',${idx},event.dataTransfer.files);event.preventDefault()">
+    <button class="up-btn" onclick="document.getElementById('${uid}').click()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>${arr.length?'Add More Files':'Attach Files'}
+    </button>
+    <div class="up-hint">or drag &amp; drop · any file type</div>
+    <input type="file" id="${uid}" class="up-input" multiple onchange="handleUpload('${secId}',${idx},this.files);this.value=''">
+  </div>
+  <div class="flist">${chips}</div>
+  ${arr.length===0?`<div style="font-size:.61rem;color:var(--m);margin-top:2px;padding:0 1px;">📁 ${xe(sub)}</div>`:''}`;
+}
+function refreshCell(secId,idx){
+  const td=document.getElementById(`uc_${secId}_${idx}`);
+  if(td) td.innerHTML=renderCell(secId,idx);
+}
+function refreshAll(){Object.keys(SEC).forEach(id=>SEC[id].items.forEach((_,i)=>refreshCell(id,i)));}
+function updateFilesKpi(){
+  let tot=0;Object.values(FILES).forEach(arr=>arr.forEach(a=>tot+=a.length));
+  set('kv-files',tot);
+}
+
+// ============================================================
+//  FOLDER TREE
+// ============================================================
+function renderFolderTree(){
+  const wrap=document.getElementById('ftree-wrap');if(!wrap) return;
+  let html='';
+  Object.keys(FOLDER).forEach(secId=>{
+    const sn=FOLDER[secId];
+    const tot=FILES[secId].reduce((s,a)=>s+a.length,0);
+    html+=`<div class="ftree-sec">
+      <div class="ftree-hdr" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+        <span class="arr">▶</span>📁 ${xe(sn)}
+        <span style="margin-left:auto;font-size:.7rem;color:var(--m);font-weight:400;">${tot} file${tot!==1?'s':''}</span>
+      </div><div class="ftree-body">`;
+    SEC[secId].items.forEach((it,i)=>{
+      const cnt=FILES[secId][i].length;
+      const sub=sanitizeFS((i+1)+'. '+it.d);
+      html+=`<div class="ftree-row">
+        <span class="ftr-num">${i+1}.</span>
+        <span class="ftr-name">${xe(it.d)}</span>
+        <span class="ftr-path" title="${xe(sub)}">📁 ${xe(sub.slice(0,28))}${sub.length>28?'…':''}</span>
+        <span class="ftr-cnt ${cnt>0?'hf':''}">${cnt} file${cnt!==1?'s':''}</span>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  wrap.innerHTML=html;
+}
+
+// ============================================================
+//  BUILD SECTION TABLE (role-aware)
+// ============================================================
+function buildTable(secId){
+  const tbody=document.getElementById('tb-'+secId);if(!tbody) return;
+  tbody.innerHTML='';
+  const admin=isAdmin();
+  SEC[secId].items.forEach((it,i)=>{
+    const score=ST[secId][i];
+    const weight=WT[secId][i];
+    const achieved=(weight*score/100).toFixed(2);
+    const tr=document.createElement('tr');
+    // Weight cell: editable input for admin, plain text for operator
+    const weightCell=admin
+      ?`<input type="number" min="1" max="100" step="1" value="${weight}" class="winput" title="Edit weight (Admin)"
+          data-sec="${secId}" data-i="${i}" oninput="onWeight(this)">`
+      :`<span class="ro-weight">${weight}%</span>`;
+    // Score cell: editable for admin, read-only badge for operator
+    const scoreCell=admin
+      ?`<input type="number" min="0" max="100" step="1" value="${score}" class="sinput"
+          data-sec="${secId}" data-i="${i}" oninput="onScore(this)">`
+      :`<span class="ro-score">${score}</span>`;
+    tr.innerHTML=`
+      <td class="ic">${i+1}</td>
+      <td class="dc">${xe(it.d)}</td>
+      <td class="wc">${weightCell}</td>
+      <td class="sc">${scoreCell}</td>
+      <td class="rc" id="ach_${secId}_${i}">${achieved}</td>
+      <td class="nc">${xe(it.n)}</td>
+      <td class="uc" id="uc_${secId}_${i}">${renderCell(secId,i)}</td>`;
+    tbody.appendChild(tr);
+  });
+  updatePill(secId);
+}
+
+function onScore(inp){
+  const id=inp.dataset.sec,i=+inp.dataset.i;
+  let v=parseFloat(inp.value)||0;v=Math.max(0,Math.min(100,v));
+  ST[id][i]=v;
+  const ach=document.getElementById(`ach_${id}_${i}`);
+  if(ach) ach.textContent=(WT[id][i]*v/100).toFixed(2);
+  updatePill(id);updateSummary();updateCharts();
+  persistScores();
+}
+function onWeight(inp){
+  const id=inp.dataset.sec,i=+inp.dataset.i;
+  let v=parseInt(inp.value)||0;v=Math.max(1,Math.min(100,v));
+  WT[id][i]=v;
+  const ach=document.getElementById(`ach_${id}_${i}`);
+  if(ach) ach.textContent=(v*ST[id][i]/100).toFixed(2);
+  updatePill(id);updateSummary();updateCharts();
+  persistWeights();
+  toast('⚖️ Weight updated — changes saved');
+}
+
+function updatePill(id){
+  const s=calcSec(id);
+  const el=document.getElementById('pill-'+id);if(!el) return;
+  el.textContent=f1(s)+' / 100';el.className='spill badge '+bc(s);
+  const t=document.getElementById('tot-'+id);if(t) t.textContent=f1(s);
+}
+
+// ============================================================
+//  SUMMARY
+// ============================================================
+function catScores(){return CATS.map(c=>({...c,score:calcSec(c.id)}));}
+function updateSummary(){
+  const sc=catScores();
+  const tot=sc.reduce((s,c)=>s+c.score,0);
+  const pct=(tot/700)*100;
+  const best=sc.reduce((a,b)=>a.score>b.score?a:b);
+  const worst=sc.reduce((a,b)=>a.score<b.score?a:b);
+  const rl=pct>=75?'Good':pct>=50?'Fair':'Requires Improvement';
+  set('kv-total',f1(tot));set('kv-pct',pct.toFixed(1)+'%');set('kv-rating',rl);
+  set('kv-best',f1(best.score));set('kv-best-lbl',best.full);
+  set('kv-worst',f1(worst.score));set('kv-worst-lbl',worst.full);
+  set('sum-total',f1(tot));set('sum-pct',pct.toFixed(1)+'%');
+  const tbody=document.getElementById('sum-tbody');tbody.innerHTML='';
+  sc.forEach((c,i)=>{
+    const s=c.score;const bk=s>=60?'barg':s>=40?'barw':'barr';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="ic">${i+1}</td><td>${c.full}</td>
+      <td style="text-align:center;font-weight:600;">${f1(s)}</td>
+      <td><div class="rb-wrap"><div class="rb-bg"><div class="rb-fill ${bk}" style="width:${Math.min(s,100)}%"></div></div>
+        <span style="font-size:.7rem;color:var(--m);min-width:32px">${f1(s)}%</span></div></td>
+      <td style="text-align:center"><span class="badge ${bc(s)}">${s>=60?'Good':s>=40?'Fair':'Needs Work'}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  // gauges
+  const gg=document.getElementById('gauge-grid');gg.innerHTML='';
+  sc.forEach(c=>{
+    const s=c.score,cl=col(s);
+    const d=document.createElement('div');d.className='gi';
+    d.innerHTML=`<svg width="92" height="55" viewBox="0 0 90 55" aria-hidden="true">
+      <path d="M10 50 A35 35 0 0 1 80 50" fill="none" stroke="#E4EAF0" stroke-width="9" stroke-linecap="round"/>
+      <path d="M10 50 A35 35 0 0 1 80 50" fill="none" stroke="${cl}" stroke-width="9" stroke-linecap="round"
+        stroke-dasharray="${Math.PI*35}" stroke-dashoffset="${Math.PI*35*(1-s/100)}" style="transition:stroke-dashoffset .5s"/>
+      <text x="45" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="${cl}">${f1(s)}</text></svg>
+    <div class="gl">${c.short}</div>`;
+    gg.appendChild(d);
+  });
+}
+
+// ============================================================
+//  CHARTS
+// ============================================================
+let RC,BC;
+function initCharts(){
+  const sc=catScores(),lb=sc.map(c=>c.short),v=sc.map(c=>parseFloat(c.score.toFixed(1))),cl=v.map(s=>col(s));
+  RC=new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{labels:lb,datasets:[{label:'Score/100',data:v,backgroundColor:'rgba(29,78,137,.1)',borderColor:'#1D4E89',borderWidth:2,pointBackgroundColor:cl,pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:20,font:{size:9},color:'#888'},grid:{color:'#DDE3EC'},pointLabels:{font:{size:9},color:'#445566'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw.toFixed(1)} / 100`}}}}
+  });
+  BC=new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels:lb,datasets:[{data:v,backgroundColor:cl.map(c=>c+'28'),borderColor:cl,borderWidth:1.5,borderRadius:7}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,grid:{color:'#EEF1F5'},ticks:{font:{size:9},color:'#888'}},x:{grid:{display:false},ticks:{font:{size:8.5},color:'#667'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw.toFixed(1)} / 100`}}}}
+  });
+}
+function updateCharts(){
+  if(!RC||!BC) return;
+  const sc=catScores(),v=sc.map(c=>parseFloat(c.score.toFixed(1))),cl=v.map(s=>col(s));
+  RC.data.datasets[0].data=v;RC.data.datasets[0].pointBackgroundColor=cl;RC.update();
+  BC.data.datasets[0].data=v;BC.data.datasets[0].backgroundColor=cl.map(c=>c+'28');BC.data.datasets[0].borderColor=cl;BC.update();
+}
+
+// ============================================================
+//  IMPACT MATRIX
+// ============================================================
+function buildImpact(){
+  const tb=document.getElementById('tb-impact');tb.innerHTML='';
+  const RCL={Critical:'rc-c',High:'rc-h',Medium:'rc-m',Low:'rc-l'};
+  IMPACT.forEach(it=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="ic">${it.id}</td><td>${it.a}</td>
+      <td><span class="risk ${RCL[it.r]||''}">${it.r}</span></td>
+      <td style="font-size:.74rem;color:var(--m)">${it.i}</td>
+      <td style="text-align:center;font-size:.74rem">${it.c}</td>
+      <td style="text-align:center;font-weight:600;color:var(--a)">${it.e}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),4500);
+}
+
+// ============================================================
+//  TABS
+// ============================================================
+function showTab(name,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',async()=>{
+  seedDefaults();
+  initScores();
+  initWeights();
+  await openDB();
+  buildImpact();
+
+  // Restore session
+  const sess=getSession();
+  if(sess){
+    launchApp(sess);
+  }
+
+  if(!window.showDirectoryPicker){
+    const el=document.getElementById('fstatus');
+    if(el){el.textContent='⚠️ Chrome/Edge needed for disk-saving.';el.style.color='#9B5800';}
+  }
+});
+</script>
+</body>
+</html>
